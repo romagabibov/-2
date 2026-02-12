@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAMAZAN HABIBOV | COYORA STUDIO</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/lenis@1.0.42/dist/lenis.min.js"></script> 
+
+    <style>
+        :root {
+            --bg: #050505;
+            --text: #ffffff;
+            --accent: #ccff00;
+            --font-head: 'Syne', sans-serif;
+            --font-body: 'Space Grotesk', sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            background-color: var(--bg); 
+            color: var(--text); 
+            font-family: var(--font-body); 
+            overflow-x: hidden; 
+            cursor: crosshair; 
+        }
+
+        /* --- BACKGROUND & COMETS --- */
+        #space-canvas { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            pointer-events: none; 
+            z-index: 0; 
+        }
+        .comet { 
+            position: absolute; 
+            width: 2px; 
+            height: 120px; 
+            background: linear-gradient(to bottom, transparent, var(--accent)); 
+            opacity: 0; 
+            pointer-events: none;
+        }
+
+        /* --- HEADER --- */
+        header { 
+            position: fixed; 
+            top: 0; 
+            width: 100%; 
+            padding: 1.5rem 4vw; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            z-index: 1000; 
+            mix-blend-mode: difference; 
+        }
+        .nav-links { display: flex; gap: 2rem; align-items: center; }
+        .nav-links a, .lang-btn { 
+            color: white; 
+            text-decoration: none; 
+            font-size: 0.75rem; 
+            text-transform: uppercase; 
+            letter-spacing: 1px; 
+            cursor: pointer; 
+            background: none; 
+            border: none; 
+            font-family: var(--font-body); 
+        }
+        .lang-btn { border: 1px solid #333; padding: 5px 10px; border-radius: 4px; transition: 0.3s; }
+        .lang-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+        /* --- SECTIONS --- */
+        section { position: relative; z-index: 2; }
+
+        .section-intro { 
+            height: 100vh; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            text-align: center; 
+        }
+        .intro-title { 
+            font-family: var(--font-head); 
+            font-size: clamp(3rem, 12vw, 12rem); 
+            font-weight: 800; 
+            text-transform: uppercase; 
+            line-height: 0.8; 
+        }
+        .studio-tag { 
+            font-size: clamp(1rem, 3vw, 2.9rem); 
+            color: var(--accent); 
+            display: block; 
+            letter-spacing: 12px; 
+            margin-top: 15px; 
+            font-weight: 400; 
+            text-transform: uppercase; 
+        }
+
+        /* --- BENTO SYSTEM --- */
+        .section-services { min-height: 100vh; padding: 15vh 4vw; }
+        .bento-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; }
+        .bento-item { 
+            background: rgba(10, 10, 10, 0.8); 
+            border: 1px solid #1a1a1a; 
+            padding: 3rem; 
+            min-height: 400px; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: space-between; 
+            transition: 0.4s cubic-bezier(0.23, 1, 0.32, 1); 
+            cursor: pointer; 
+            text-decoration: none; 
+            color: white; 
+            position: relative; 
+            overflow: hidden;
+            backdrop-filter: blur(5px);
+        }
+        .bento-item:hover { border-color: var(--accent); background: #111; transform: translateY(-5px); }
+        .bento-item h3 { font-family: var(--font-head); font-size: 3rem; text-transform: uppercase; line-height: 1; margin-top: 10px; }
+        .bento-item i { color: var(--accent); margin-bottom: 15px; }
+
+        /* --- CONTACT SECTION --- */
+        .section-contact { min-height: 100vh; padding: 10vh 4vw; border-top: 1px solid #111; }
+        .contact-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
+        .contact-item { 
+            min-height: 200px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            text-align: center; 
+            gap: 15px; 
+        }
+        .contact-item i { color: var(--accent); transition: 0.3s; }
+        .contact-item:hover i { transform: scale(1.2) rotate(-10deg); }
+        .contact-item span { font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; font-family: var(--font-head); }
+
+        /* --- MODALS --- */
+        .modal { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: rgba(0,0,0,0.98); 
+            backdrop-filter: blur(20px); 
+            z-index: 2000; 
+            display: none; 
+            padding: 5vw; 
+            overflow-y: auto; 
+        }
+        .modal-content { max-width: 1100px; margin: 0 auto; position: relative; padding-top: 40px; }
+        .close-modal { position: fixed; top: 40px; right: 40px; font-size: 2.5rem; cursor: pointer; color: var(--accent); z-index: 2100; line-height: 1; }
+        
+        .about-flex { display: flex; gap: 60px; align-items: flex-start; margin-top: 50px; }
+        .about-img { width: 40%; aspect-ratio: 3/4; background: #111; overflow: hidden; border: 1px solid #333; flex-shrink: 0; }
+        .about-img img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .projects-list { margin-top: 40px; }
+        .project-row { 
+            padding: 25px 0; 
+            border-bottom: 1px solid #222; 
+            display: flex; 
+            justify-content: space-between; 
+            cursor: pointer; 
+            transition: 0.3s; 
+            font-size: 1.5rem; 
+            text-transform: uppercase; 
+            font-family: var(--font-head); 
+        }
+        .project-row:hover { color: var(--accent); border-bottom-color: var(--accent); padding-left: 10px; }
+        
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; margin-top: 30px; }
+        .gallery-grid img { width: 100%; border: 1px solid #1a1a1a; display: block; transition: 0.5s; }
+
+        .glitch-hover:hover { animation: glitch 0.3s infinite linear; }
+        @keyframes glitch { 
+            0% { transform: translate(0); text-shadow: -2px 0 #ff00ff, 2px 0 var(--accent); } 
+            50% { transform: translate(-2px, 2px); } 
+            100% { transform: translate(0); } 
+        }
+
+        @media (max-width: 1024px) { 
+            .contact-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .about-flex { flex-direction: column; }
+            .about-img { width: 100%; }
+            .bento-item { grid-column: span 12 !important; min-height: 300px; }
+            .contact-grid { grid-template-columns: repeat(2, 1fr); }
+            .intro-title { font-size: 4rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="space-canvas"></div>
+
+    <header>
+        <div class="logo glitch-hover" style="font-family: var(--font-head); font-weight: 800; font-size: 1.2rem;">COYORA</div>
+        <nav class="nav-links">
+            <a href="#services" data-i18n="nav_design">Design</a>
+            <a onclick="openAbout()" data-i18n="nav_about">About</a>
+            <a href="#contact" data-i18n="nav_contact">Contact</a>
+            <button class="lang-btn" onclick="toggleLang()">EN</button>
+        </nav>
+    </header>
+
+    <main>
+        <section class="section-intro">
+            <h1 class="intro-title">
+                <span class="glitch-hover">COYORA</span>
+                <span class="studio-tag" data-i18n="studio">studio</span>
+            </h1>
+        </section>
+
+        <section id="services" class="section-services">
+            <div class="bento-grid">
+                <div class="bento-item" style="grid-column: span 12;" onclick="openSection('fashion')">
+                    <div>
+                        <i data-lucide="layers"></i>
+                        <span style="color:var(--accent); display: block; font-size: 0.8rem; margin-bottom: 10px;">01.</span>
+                    </div>
+                    <div>
+                        <h3 data-i18n="s_fashion">Fashion Design</h3>
+                        <p data-i18n="s_fashion_p">Создание коллекций и концептуальной одежды.</p>
+                    </div>
+                </div>
+
+                <div class="bento-item" style="grid-column: span 6;" onclick="openSection('event')">
+                    <div>
+                        <i data-lucide="map"></i>
+                        <span style="color:var(--accent); display: block; font-size: 0.8rem; margin-bottom: 10px;">02.</span>
+                    </div>
+                    <div>
+                        <h3 data-i18n="s_event">Event Design</h3>
+                        <p data-i18n="s_event_p">Организация и оформление мероприятий.</p>
+                    </div>
+                </div>
+
+                <div class="bento-item" style="grid-column: span 6; background:var(--accent); color:black;" onclick="openSection('graphic')">
+                    <div>
+                        <i data-lucide="pen-tool" style="color: black;"></i>
+                        <span style="color:black; display: block; font-size: 0.8rem; margin-bottom: 10px;">03.</span>
+                    </div>
+                    <div>
+                        <h3 data-i18n="s_graphic">Graphic Design</h3>
+                        <p data-i18n="s_graphic_p">Брендинг и визуальные коммуникации.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact" class="section-contact">
+            <div style="margin-bottom: 40px; text-align: left;">
+                <span style="font-size: 0.7rem; letter-spacing: 5px; opacity: 0.4;" data-i18n="nav_contact">CONTACT</span>
+            </div>
+            
+            <div class="bento-grid">
+                <a href="mailto:hello@coyora.com" class="bento-item" style="grid-column: span 12; min-height: 200px; flex-direction: row; align-items: center; justify-content: space-between;">
+                    <h3 class="glitch-hover" style="font-size: clamp(1.2rem, 5vw, 4rem);">HELLO@COYORA.COM</h3>
+                    <i data-lucide="mail" style="width: 40px; height: 40px; margin-bottom:0;"></i>
+                </a>
+            </div>
+
+            <div class="contact-grid" style="margin-top: 20px;">
+                <a href="https://www.instagram.com/_romagabibov_/" target="_blank" class="bento-item contact-item">
+                    <i data-lucide="instagram" style="width: 32px; height: 32px;"></i>
+                    <span>Instagram</span>
+                </a>
+                <a href="https://www.linkedin.com/in/ramazanhabibov/" target="_blank" class="bento-item contact-item">
+                    <i data-lucide="linkedin" style="width: 32px; height: 32px;"></i>
+                    <span>LinkedIn</span>
+                </a>
+                <a href="https://coyoraoriginal.tilda.ws/" target="_blank" class="bento-item contact-item">
+                    <i data-lucide="link-2" style="width: 32px; height: 32px;"></i>
+                    <span>COYORA</span>
+                </a>
+                <a href="https://t.me/Romagabibov" target="_blank" class="bento-item contact-item">
+                    <i data-lucide="send" style="width: 32px; height: 32px;"></i>
+                    <span>Telegram</span>
+                </a>
+                <a href="http://wa.me/994552739521" target="_blank" class="bento-item contact-item">
+                    <i data-lucide="message-circle" style="width: 32px; height: 32px;"></i>
+                    <span>WhatsApp</span>
+                </a>
+            </div>
+
+            <p style="margin-top: 10vh; font-size: 0.6rem; opacity: 0.2; letter-spacing: 3px; text-align: center;">
+                COYORA © 2026 | DESIGNED BY RAMAZAN HABIBOV
+            </p>
+        </section>
+    </main>
+
+    <div id="modal-about" class="modal">
+        <span class="close-modal" onclick="closeModal('modal-about')">×</span>
+        <div class="modal-content">
+            <h2 style="font-family:var(--font-head); font-size: clamp(2.5rem, 6vw, 5rem);" data-i18n="about_title">ABOUT ME</h2>
+            <div class="about-flex">
+                <div class="about-img">
+                    <img src="https://i.ibb.co/pvwdGxYx/ADY05299.jpg" alt="Ramazan Habibov" loading="lazy">
+                </div>
+                <div class="about-text">
+                    <p id="about-desc" style="font-size:1.4rem; line-height:1.5; opacity:0.9; font-weight: 300;"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-portfolio" class="modal">
+        <span class="close-modal" onclick="closeModal('modal-portfolio')">×</span>
+        <div class="modal-content">
+            <h2 id="port-title" style="font-family:var(--font-head); font-size:3rem; color:var(--accent); text-transform: uppercase;"></h2>
+            <div id="projects-container" class="projects-list"></div>
+            <div id="gallery-container" class="gallery-grid"></div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // --- TRANSLATIONS ---
+        const translations = {
+            en: {
+                nav_design: "Design", nav_about: "About", nav_contact: "Contact",
+                studio: "studio", s_fashion: "Fashion Design", s_fashion_p: "Collection creation and conceptual wear.",
+                s_event: "Event Design", s_event_p: "Immersive spaces and event architecture.",
+                s_graphic: "Graphic Design", s_graphic_p: "Branding and visual communications.",
+                about_title: "RAMAZAN HABIBOV",
+                about_text: "Based in Baku, Ramazan Habibov is a visionary designer bridging the gap between physical fashion and digital expression. Under COYORA studio, he explores new silhouettes, immersive event architectures, and bold graphic identities for the next generation of brands."
+            },
+            ru: {
+                nav_design: "Дизайн", nav_about: "Обо мне", nav_contact: "Контакты",
+                studio: "студия", s_fashion: "Fashion Дизайн", s_fashion_p: "Создание коллекций и концептуальной одежды.",
+                s_event: "Event Дизайн", s_event_p: "Иммерсивные пространства и архитектура событий.",
+                s_graphic: "Графика", s_graphic_p: "Брендинг и визуальные коммуникации.",
+                about_title: "РАМАЗАН ГАБИБОВ",
+                about_text: "Базирующийся в Баку, Рамазан Габибов — дизайнер-визионер, стирающий границы между физической модой и цифровым самовыражением. В рамках студии COYORA он исследует новые силуэты, иммерсивную архитектуру событий и смелые графические идентичности."
+            },
+            az: {
+                nav_design: "Dizayn", nav_about: "Haqqında", nav_contact: "Əlaqə",
+                studio: "studiya", s_fashion: "Moda Dizaynı", s_fashion_p: "Kolleksiyaların və konseptual geyimlərin yaradılması.",
+                s_event: "Tədbir Dizaynı", s_event_p: "İmmersiv məkanlar və tədbir arxitekturası.",
+                s_graphic: "Qrafik Dizayn", s_graphic_p: "Brendinq və vizual kommunikasiyalar.",
+                about_title: "RAMAZAN HƏBİBOV",
+                about_text: "Bakıda fəaliyyət göstərən Ramazan Həbibov fiziki moda və rəqəmsal ifadə arasındakı fərqi aradan qaldıran vizioner dizaynerdir. COYORA studiyası altında o, yeni siluetlər, immersiv tədbir arxitekturaları və cəsarətli qrafik kimliklər araşdırır."
+            }
+        };
+
+        let currentLang = 'en';
+        function toggleLang() {
+            const langs = ['en', 'ru', 'az'];
+            currentLang = langs[(langs.indexOf(currentLang) + 1) % langs.length];
+            document.querySelector('.lang-btn').innerText = currentLang.toUpperCase();
+            updateText();
+        }
+
+        function updateText() {
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                el.innerText = translations[currentLang][key];
+            });
+            document.getElementById('about-desc').innerText = translations[currentLang].about_text;
+        }
+        updateText();
+
+        // --- PORTFOLIO DATA ---
+        const portfolioData = {
+            fashion: [
+                { name: "Coyora SS/25 Collection", images: ["https://i.ibb.co/PZdCSq5H/316.png", "https://i.ibb.co/7t5TSskX/385.png"] },
+                { name: "Coyora FW/25-26 Collection", images: ["https://i.ibb.co/5g09vLFN/COYORA-fw25-26-2.jpg", "https://i.ibb.co/v6tcZjfZ/COYORA-fw25-26-3-2.jpg", "https://i.ibb.co/gFV3g3NX/38e6090c-c5ac-4e2e-a817-a5a64323ebfe.png", "https://i.ibb.co/4w47SMVJ/COYORA-fw25-26-6.jpg", "https://i.ibb.co/9mMCyGdB/COYORA-fw25-26-7-1.jpg"] },
+                { name: "Coyora SS/26 Collection", images: ["https://i.ibb.co/ycmJ46JY/coyora-ss26-1.jpg", "https://i.ibb.co/35yPmnpQ/0efd0abd-ffcf-4886-adf6-b9f0521aeb7a.jpg", "https://i.ibb.co/Q7SQFrRv/coyora-ss26-2.jpg" , "https://i.ibb.co/cKzxyZhq/COYORA-ORIGINAL4.jpg","https://i.ibb.co/VWXvhXWt/COYORA-ORIGINAL2.jpg", "https://i.ibb.co/JRT0vmsY/COYORA-ORIGINAL1.jpg"] },
+            ],
+            event: [
+                { name: "Azerbaijan Fashion Week", images: ["https://i.ibb.co/Q35mpb6F/poster.jpg", "https://i.ibb.co/PdWfqcf/1764678299540.jpg", "https://i.ibb.co/RkdZvpZj/newspic.jpg", "https://i.ibb.co/rrSZkmM/AFW-Smm-press.webp", "https://i.ibb.co/394qsCcR/17010979274371949978-1200x630.jpg", "https://i.ibb.co/gbW2pRMn/AFW-poster.jpg"] },
+                { name: "Azerbaijan Fashion Forward contest", images: ["https://i.ibb.co/ch2tf86S/Whats-App-2023-12-15-17-40-52-37974692.jpg", "https://i.ibb.co/xq9Xc8Br/2.jpg", "https://i.ibb.co/QFfCYWbG/614585ca-1da9-4a5d-bb3a-996b85490cc1.jpg"] },
+                { name: "Turkiye Fashion Week", images: ["https://i.ibb.co/1tnznv1R/fashion-week-turkiye-fwtr-azerbaijan-2025-20251161616148fd0b1d36edb4eb98f2347342e29a317.jpg"] },
+                { name: "International Gurama Fest", images: ["https://i.ibb.co/277QZWbq/guramafest.jpg"] },
+                { name: "Yeriyən Düşüncə", images: ["https://i.ibb.co/v6tk0q9n/1706269799-1.jpg", "https://i.ibb.co/d0VmNXdS/1713284017.jpg" ] }
+            ],
+            graphic: [
+                { name: "BIG MODEL AGENCY", images: ["https://i.ibb.co/S4fsjN48/8451.jpg", "https://i.ibb.co/WpR7KCNt/bgmdkids-page-0001.jpg", "https://i.ibb.co/r8Xyvvx/bra-ur-2-page-0001.jpg"] },
+                { name: "FELICIA BATUMI", images: ["https://i.ibb.co/w16498Q/0007.jpg", "https://i.ibb.co/cKf8zwzQ/0001.jpg", "https://i.ibb.co/6cWdjt28/0003.jpg"] },
+                { name: "PROJECT #1", images: ["https://i.ibb.co/HTjwnQyf/2.jpg", "https://i.ibb.co/Myw6T7vz/3.jpg", "https://i.ibb.co/KxLDJbSf/4.jpg", "https://i.ibb.co/qMSpVd63/1-1.jpg", "https://i.ibb.co/FbmjXCbC/5.jpg"] },
+            ]
+        };
+
+        // --- FUNCTIONS ---
+        function openAbout() { 
+            document.getElementById('modal-about').style.display = 'block'; 
+            document.body.style.overflow = 'hidden'; 
+        }
+        
+        function openSection(type) {
+            const modal = document.getElementById('modal-portfolio');
+            const list = document.getElementById('projects-container');
+            const gallery = document.getElementById('gallery-container');
+            const title = document.getElementById('port-title');
+            
+            title.innerText = type.replace('_', ' ').toUpperCase();
+            list.innerHTML = '';
+            gallery.innerHTML = '';
+            
+            portfolioData[type].forEach(proj => {
+                const row = document.createElement('div');
+                row.className = 'project-row';
+                row.innerHTML = `<span>${proj.name}</span> <span>→</span>`;
+                row.onclick = () => showGallery(type, proj.images);
+                list.appendChild(row);
+            });
+            
+            modal.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function showGallery(type, images) {
+            const list = document.getElementById('projects-container');
+            const gallery = document.getElementById('gallery-container');
+            list.innerHTML = `<button onclick="openSection('${type}')" style="color:var(--accent); background:none; border:none; cursor:pointer; font-family:var(--font-body); letter-spacing:2px; margin-bottom:20px; font-size:1rem;">← BACK TO PROJECTS</button>`;
+            gallery.innerHTML = images.map(img => `<img src="${img}" alt="work" loading="lazy">`).join('');
+        }
+
+        function closeModal(id) { 
+            document.getElementById(id).style.display = 'none'; 
+            document.body.style.overflow = 'auto'; 
+        }
+
+        // --- SMOOTH SCROLL ---
+        const lenis = new Lenis();
+        function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+        requestAnimationFrame(raf);
+
+        // --- COMETS ANIMATION ---
+        function createComet() {
+            const canvas = document.getElementById('space-canvas');
+            const comet = document.createElement('div');
+            comet.className = 'comet';
+            
+            const startX = Math.random() * window.innerWidth;
+            const duration = 1.5 + Math.random() * 2;
+            
+            comet.style.left = startX + 'px'; 
+            comet.style.top = '-150px';
+            canvas.appendChild(comet);
+
+            gsap.to(comet, { 
+                y: window.innerHeight + 300, 
+                x: startX + (Math.random() - 0.5) * 600, // Полет под случайным углом
+                opacity: 0.6, 
+                duration: duration, 
+                ease: "none",
+                onComplete: () => comet.remove() 
+            });
+        }
+        
+        // Запуск метеоритов
+        setInterval(createComet, 2500);
+
+    </script>
+</body>
+</html>
